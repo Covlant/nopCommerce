@@ -108,7 +108,7 @@ public sealed class CheckAffiliateAttribute : TypeFilterAttribute
                     case AffiliateStorageStrategyType.OverwriteAfterOrder:
                         //check for complete orders with existing affiliate; if there are not any yet, keep it
                         var orders = await _orderService
-                            .GetAffiliatedOrdersAsync(customer.Id, customer.AffiliateId, osIds: [(int)OrderStatus.Complete], getOnlyTotalCount: true);
+                            .GetAffiliatedOrdersAsync(customer.Id, customer.AffiliateId, osIds: [(int)OrderStatus.Complete], showHidden: true, getOnlyTotalCount: true);
 
                         //if there are any, overwrite it
                         if (orders.TotalCount > 0)

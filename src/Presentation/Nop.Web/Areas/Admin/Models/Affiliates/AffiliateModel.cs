@@ -51,6 +51,7 @@ public partial record AffiliateCommissionEditModel : AffiliateCommissionModel
     #region Properties
 
     public int AffiliateId { get; set; }
+    public string PrimaryStoreCurrencyCode { get; set; }
 
     #endregion
 }

@@ -13,7 +13,9 @@ public partial record AffiliateCommissionModel : BaseNopEntityModel
     public override int Id { get; set; }
 
     [NopResourceDisplayName("Admin.Affiliates.Commission.TotalCommissionAmount")]
-    public string TotalCommissionAmount { get; set; }
+    public decimal TotalCommissionAmount { get; set; }
+    public string TotalCommissionAmountStr { get; set; }
+
 
     [NopResourceDisplayName("Admin.Affiliates.Commission.CommissionStatus")]
     public string CommissionStatus { get; set; }

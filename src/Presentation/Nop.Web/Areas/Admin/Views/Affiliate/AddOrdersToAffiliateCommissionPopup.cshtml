@@ -195,7 +195,7 @@
                 success: function (data, textStatus, jqXHR) {
                     if (data && data.Result) {
                         try {
-                            $(window.opener.document.getElementById('totalCommissionAmount')).text(data.totalCommissionAmount);
+                            $(window.opener.document.getElementById('TotalCommissionAmount')).val(data.TotalCommissionAmount);
                             window.opener.document.getElementById('@btnId').click();
                         }
                         catch (e) { }

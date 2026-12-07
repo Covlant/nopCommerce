@@ -423,6 +423,7 @@ public partial class AffiliateController : BaseAdminController
         {
             var commission = await _affiliateService.GetAffiliateCommissionByIdAsync(model.Id);
             commission.AdminComment = model.AdminComment;
+            commission.TotalCommissionAmount = model.TotalCommissionAmount;
 
             await _affiliateService.UpdateAffiliateCommissionAsync(commission);
 
@@ -495,10 +496,8 @@ public partial class AffiliateController : BaseAdminController
         //activity log
         await _customerActivityService.InsertActivityAsync("EditAffiliateCommission",
             string.Format(await _localizationService.GetResourceAsync("ActivityLog.EditAffiliateCommission"), commission.Id), commission);
-
-        var totalCommissionAmount = await _priceFormatter.FormatPriceAsync(commission.TotalCommissionAmount, true, false);
-
-        return Json(new { Result = true, totalCommissionAmount });
+        
+        return Json(new { Result = true, commission.TotalCommissionAmount });
     }
 
     [HttpPost]
@@ -524,9 +523,7 @@ public partial class AffiliateController : BaseAdminController
                 string.Format(await _localizationService.GetResourceAsync("ActivityLog.EditAffiliateCommission"), commission.Id), commission);
         }
 
-        var totalCommissionAmount = await _priceFormatter.FormatPriceAsync(commission.TotalCommissionAmount, true, false);
-
-        return Json(new { Result = true, totalCommissionAmount });
+        return Json(new { Result = true, commission.TotalCommissionAmount });
     }
 
     [HttpPost]

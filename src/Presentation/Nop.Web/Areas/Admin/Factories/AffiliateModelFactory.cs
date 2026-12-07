@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 using Nop.Core.Domain.Affiliates;
 using Nop.Core.Domain.Customers;
+using Nop.Core.Domain.Directory;
 using Nop.Services;
 using Nop.Services.Affiliates;
 using Nop.Services.Catalog;
@@ -25,11 +26,13 @@ public partial class AffiliateModelFactory : IAffiliateModelFactory
 {
     #region Fields
 
+    protected readonly CurrencySettings _currencySettings;
     protected readonly IAddressModelFactory _addressModelFactory;
     protected readonly IAddressService _addressService;
     protected readonly IAffiliateService _affiliateService;
     protected readonly IBaseAdminModelFactory _baseAdminModelFactory;
     protected readonly ICountryService _countryService;
+    protected readonly ICurrencyService _currencyService;
     protected readonly ICustomerService _customerService;
     protected readonly IDateTimeHelper _dateTimeHelper;
     protected readonly ILocalizationService _localizationService;
@@ -41,11 +44,13 @@ public partial class AffiliateModelFactory : IAffiliateModelFactory
 
     #region Ctor
 
-    public AffiliateModelFactory(IAddressModelFactory addressModelFactory,
+    public AffiliateModelFactory(CurrencySettings currencySettings,
+        IAddressModelFactory addressModelFactory,
         IAddressService addressService,
         IAffiliateService affiliateService,
         IBaseAdminModelFactory baseAdminModelFactory,
         ICountryService countryService,
+        ICurrencyService currencyService,
         ICustomerService customerService,
         IDateTimeHelper dateTimeHelper,
         ILocalizationService localizationService,
@@ -53,11 +58,13 @@ public partial class AffiliateModelFactory : IAffiliateModelFactory
         IPriceFormatter priceFormatter,
         IStateProvinceService stateProvinceService)
     {
+        _currencySettings = currencySettings;
         _addressModelFactory = addressModelFactory;
         _addressService = addressService;
         _affiliateService = affiliateService;
         _baseAdminModelFactory = baseAdminModelFactory;
         _countryService = countryService;
+        _currencyService = currencyService;
         _customerService = customerService;
         _dateTimeHelper = dateTimeHelper;
         _localizationService = localizationService;
@@ -234,7 +241,7 @@ public partial class AffiliateModelFactory : IAffiliateModelFactory
                 model.Active = affiliate.Active;
             }
 
-            var orders = await _orderService.GetAffiliatedOrdersAsync(affiliateId: affiliate.Id, getOnlyTotalCount: true);
+            var orders = await _orderService.GetAffiliatedOrdersAsync(affiliateId: affiliate.Id, showHidden: true, getOnlyTotalCount: true);
             model.OrdersTotal = orders.TotalCount;
         }
 
@@ -290,6 +297,7 @@ public partial class AffiliateModelFactory : IAffiliateModelFactory
             ssIds: shippingStatusIds,
             affiliateId: affiliate.Id,
             affiliateCommissionId: commissionId,
+            showHidden: true,
             pageIndex: searchModel.Page - 1, pageSize: searchModel.PageSize);
 
         var affiliateCommissions =
@@ -386,7 +394,8 @@ public partial class AffiliateModelFactory : IAffiliateModelFactory
                     ? await _dateTimeHelper.ConvertToUserTimeAsync(affiliateCommission.PaidOn.Value, DateTimeKind.Utc)
                     : null;
 
-                affiliateCommissionModel.TotalCommissionAmount = commissionAmount;
+                affiliateCommissionModel.TotalCommissionAmount = affiliateCommission.TotalCommissionAmount;
+                affiliateCommissionModel.TotalCommissionAmountStr = commissionAmount;
                 affiliateCommissionModel.CommissionStatus = commissionStatus;
                 affiliateCommissionModel.PaidOn = commissionPaidOn;
 
@@ -524,8 +533,12 @@ public partial class AffiliateModelFactory : IAffiliateModelFactory
         {
             affiliateCommissionEditModel.AdminComment = affiliateCommission.AdminComment;
 
-            affiliateCommissionEditModel.TotalCommissionAmount =
+            affiliateCommissionEditModel.PrimaryStoreCurrencyCode =
+                (await _currencyService.GetCurrencyByIdAsync(_currencySettings.PrimaryStoreCurrencyId)).CurrencyCode;
+
+            affiliateCommissionEditModel.TotalCommissionAmountStr =
                 await _priceFormatter.FormatPriceAsync(affiliateCommission.TotalCommissionAmount, true, false);
+            affiliateCommissionEditModel.TotalCommissionAmount = affiliateCommission.TotalCommissionAmount;
 
             affiliateCommissionEditModel.CreateOn =
                 await _dateTimeHelper.ConvertToUserTimeAsync(affiliateCommission.CreateOn, DateTimeKind.Utc);

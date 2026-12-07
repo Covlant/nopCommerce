@@ -23,7 +23,15 @@
                                     <nop-label asp-for="TotalCommissionAmount" />
                                 </div>
                                 <div class="col-md-9">
-                                    <div class="form-text-row" id="totalCommissionAmount">@Model.TotalCommissionAmount</div>
+                                    @if (Model.PaidOn.HasValue)
+                                    {
+                                        <div class="form-text-row">@Model.TotalCommissionAmountStr</div>
+                                    }
+                                    else
+                                    {
+                                        <nop-editor asp-for="TotalCommissionAmount" asp-postfix="@Model.PrimaryStoreCurrencyCode"/>
+                                        <span asp-validation-for="TotalCommissionAmount"></span>
+                                    }
                                 </div>
                             </div>
                             <div class="form-group row">
@@ -187,7 +195,7 @@
             data: postData,
             success: function (data, textStatus, jqXHR) {
                 if (data && data.Result) {
-                    $('#totalCommissionAmount').text(data.totalCommissionAmount);
+                    $('#TotalCommissionAmount').val(data.TotalCommissionAmount);
                 }
             },
             complete: function (jqXHR, textStatus) {

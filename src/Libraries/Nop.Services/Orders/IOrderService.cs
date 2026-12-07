@@ -124,6 +124,7 @@ public partial interface IOrderService
     /// <param name="osIds">Order status identifiers; null to load all orders</param>
     /// <param name="psIds">Payment status identifiers; null to load all orders</param>
     /// <param name="ssIds">Shipping status identifiers; null to load all orders</param>
+    /// <param name="showHidden">A value indicating whether to show hidden records</param>
     /// <param name="pageIndex">Page index</param>
     /// <param name="pageSize">Page size</param>
     /// <param name="getOnlyTotalCount">A value in indicating whether you want to load only total number of records. Set to "true" if you don't want to load data from database</param>
@@ -136,6 +137,7 @@ public partial interface IOrderService
         int? affiliateCommissionId = 0,
         DateTime? createdFromUtc = null, DateTime? createdToUtc = null,
         List<int> osIds = null, List<int> psIds = null, List<int> ssIds = null,
+        bool showHidden = false,
         int pageIndex = 0, int pageSize = int.MaxValue, bool getOnlyTotalCount = false);
 
     /// <summary>
