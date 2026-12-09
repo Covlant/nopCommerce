@@ -423,7 +423,9 @@ public partial class AffiliateController : BaseAdminController
         {
             var commission = await _affiliateService.GetAffiliateCommissionByIdAsync(model.Id);
             commission.AdminComment = model.AdminComment;
-            commission.TotalCommissionAmount = model.TotalCommissionAmount;
+
+            if (!commission.PaidOn.HasValue)
+                commission.TotalCommissionAmount = model.TotalCommissionAmount;
 
             await _affiliateService.UpdateAffiliateCommissionAsync(commission);
 
